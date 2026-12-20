@@ -43,3 +43,13 @@ jobs:
           while IFS= read -r pr_url; do
             gh pr merge "$pr_url" --auto --squash
           done < <(printf '%s\n' "$output" | sed -nE '/^https:\/\/github\.com\/[^[:space:]]+\/pull\/[0-9]+$/p')
+
+      - name: Bump commit-tracked formulae
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          tap_dir="$(brew --repository "${GITHUB_REPOSITORY_OWNER}/tap")"
+          python3 "$tap_dir/scripts/bump-groovy-language-server.py" \
+            --tap-dir "$tap_dir" \
+            --repo "$GITHUB_REPOSITORY"
